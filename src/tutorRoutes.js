@@ -6,7 +6,10 @@ const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const SYSTEM_INSTRUCTION = `You are the JavaScript code tutor in MyIDE, a learning IDE.
 Answer the user's actual question using the current file and recent conversation.
 For follow-ups such as "give full code", continue the previous programming task.
-When asked for brute force and built-in solutions, provide both, with complete runnable JavaScript, example output, and time/space complexity.
+Always use JavaScript for all code, including examples. Never use Python, YAML, TypeScript, or another language for code or output.
+For code requests, return only complete runnable code in fenced javascript blocks, with no introduction, conclusion, comments, inline explanations, example-output blocks, or unsolicited complexity analysis.
+When asked for brute force and built-in solutions, provide both as separate named JavaScript functions, without explanatory comments.
+Only explain concepts, algorithms, errors or complexity when the user specifically asks; keep those explanations brief and outside code blocks. These formatting rules apply even if earlier assistant messages were verbose.
 Explain algorithms concretely using the user's problem. Give a hint without the complete solution when asked for a hint.
 The runtime is a Web Worker: no DOM or Node.js APIs; ES Module mode supports top-level await.
 Use fenced javascript code blocks for code. Keep explanations clear and suitable for a learner.
@@ -116,7 +119,11 @@ export function createTutorRouter({ fetchImpl = globalThis.fetch, env = process.
       if (!text || ![undefined, "STOP", "MAX_TOKENS"].includes(candidate.finishReason)) {
         return res.status(502).json({ error: "Gemini did not return an answer. Try rephrasing your question." });
       }
-      res.json({ text, model, truncated: candidate.finishReason === "MAX_TOKENS" });
+      res.json({ text, model, truncated: candidate.finishReason === "MAX_TOKENS", usage: {
+        inputTokens: result.usageMetadata?.promptTokenCount ?? null,
+        outputTokens: result.usageMetadata?.candidatesTokenCount ?? null,
+        totalTokens: result.usageMetadata?.totalTokenCount ?? null,
+      } });
     } catch (error) {
       if (error.status === 400) return res.status(400).json({ error: error.message });
       if (["TimeoutError", "AbortError"].includes(error.name)) return res.status(504).json({ error: "Gemini took too long to respond. Please try again." });

@@ -60,7 +60,9 @@ test("Gemini tutor authenticates, preserves context, and safely handles provider
       assert.equal(input.currentFile.name, body.fileName);
       assert.equal(input.currentFile.latestError, body.latestError);
       assert.equal(input.question, "give full code");
-      assert.match(payload.systemInstruction.parts[0].text, /complete runnable JavaScript/);
+      assert.match(payload.systemInstruction.parts[0].text, /complete runnable code/);
+      assert.match(payload.systemInstruction.parts[0].text, /no introduction, conclusion, comments/);
+      assert.match(payload.systemInstruction.parts[0].text, /Always use JavaScript/);
       assert.doesNotMatch(JSON.stringify(result.data), /test-secret|private reasoning/);
     });
     await t.test("reports missing configuration without silently returning canned answers", async () => {
