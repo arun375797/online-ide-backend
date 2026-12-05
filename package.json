@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test:files": "node --test src/notebookFileMove.test.js"
+    "test:files": "node --test src/notebookFileMove.test.js",
+    "test:tutor": "node --test src/tutorRoutes.test.js"
   },
   "engines": {
     "node": ">=18"

@@ -6,6 +6,7 @@ import helmet from "helmet";
 import mongoose from "mongoose";
 import { authRouter } from "./authRoutes.js";
 import { notebookRouter } from "./notebookRoutes.js";
+import { createTutorRouter } from "./tutorRoutes.js";
 import { requireAuth } from "./middleware.js";
 
 const PORT = Number(process.env.PORT) || 5000;
@@ -62,6 +63,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/notebooks", requireAuth, notebookRouter);
+app.use("/api/tutor", requireAuth, createTutorRouter());
 
 app.use((err, _req, res, _next) => {
   console.error(err);
