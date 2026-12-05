@@ -32,8 +32,10 @@ async function connectDb() {
   if (process.env.NODE_ENV === "production") {
     throw new Error("MONGODB_URI is required in production");
   }
-  const { MongoMemoryServer } = await import("mongodb-memory-server");
-  const memory = await MongoMemoryServer.create();
+  const { MongoMemoryReplSet } = await import("mongodb-memory-server");
+  const memory = await MongoMemoryReplSet.create({
+    replSet: { count: 1, storageEngine: "wiredTiger" },
+  });
   await mongoose.connect(memory.getUri(), options);
   console.log("MongoDB memory server connected (local only)");
 }

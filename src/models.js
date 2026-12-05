@@ -15,6 +15,7 @@ const NotebookSchema = new mongoose.Schema(
     files: { type: [FileSchema], default: [] },
     openFileIds: { type: [String], default: [] },
     activeFileId: { type: String, default: null },
+    moveVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
